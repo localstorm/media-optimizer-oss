@@ -1,4 +1,4 @@
-FROM amazoncorretto:21-al2023
+FROM amazoncorretto:21-headless
 LABEL maintainer="alexey@kuznetsov.co"
 
 # Install dependencies: timezone data, ffmpeg, Python 3.12, yt-dlp, openai-whisper
