@@ -10,6 +10,7 @@ set -uo pipefail
 # Usage:
 #   ./security-scan.sh                 # build, save, scan
 #   ./security-scan.sh --no-build      # reuse the tar already in $WORK
+#   ./security-scan.sh --image NAME    # scan an image already in docker/podman
 #   SEVERITY=CRITICAL ./security-scan.sh
 #   KEEP=1 ./security-scan.sh          # keep the work dir and the image
 #
@@ -28,13 +29,25 @@ IMAGE="media-optimizer-scan:latest"
 export CONTAINERS_REGISTRIES_CONF="${CONTAINERS_REGISTRIES_CONF:-$HOME/.config/containers/registries.conf}"
 
 BUILD=1
-for a in "$@"; do
-  case "$a" in
+IMAGE_REF=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --no-build) BUILD=0 ;;
-    -h|--help) sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "ERROR: unknown argument: $a" >&2; exit 2 ;;
+    --image) shift; IMAGE_REF="${1:-}" ;;
+    --image=*) IMAGE_REF="${1#*=}" ;;
+    -h|--help) sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "ERROR: unknown argument: $1" >&2; exit 2 ;;
   esac
+  shift
 done
+
+# --image scans an image that is already in the local store instead of building
+# one. run.sh uses this: build.sh builds with docker, so there is never a tar for
+# --no-build to pick up.
+if [[ -n "$IMAGE_REF" ]]; then
+  BUILD=0
+  IMAGE="$IMAGE_REF"
+fi
 
 log()  { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 skip() { printf '[%s] SKIP: %s\n' "$(date +%H:%M:%S)" "$*"; }
@@ -152,7 +165,24 @@ fi
 # ---- save + scan ---------------------------------------------------------
 TAR="$WORK/image.tar"
 if [[ "$BUILD_FAILED" -eq 0 ]]; then
-  if [[ "$BUILD" -eq 1 ]]; then
+  if [[ -n "$IMAGE_REF" ]]; then
+    if command -v docker >/dev/null 2>&1 && docker image inspect "$IMAGE" >/dev/null 2>&1; then
+      log "saving $IMAGE from the docker store"
+      if ! docker save -o "$TAR" "$IMAGE" >/dev/null 2>&1; then
+        log "save failed (docker)"
+        SCAN_FAILED=1
+      fi
+    elif podman image exists "$IMAGE" 2>/dev/null; then
+      log "saving $IMAGE from the podman store"
+      if ! podman save -o "$TAR" "$IMAGE" >/dev/null 2>&1; then
+        log "save failed (podman)"
+        SCAN_FAILED=1
+      fi
+    else
+      log "ERROR: image $IMAGE not found in the docker or podman store"
+      BUILD_FAILED=1
+    fi
+  elif [[ "$BUILD" -eq 1 ]]; then
     if ! podman save -o "$TAR" "$IMAGE" >/dev/null 2>&1; then
       log "save failed"
       SCAN_FAILED=1

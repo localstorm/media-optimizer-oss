@@ -21,7 +21,7 @@ if [[ "${SKIP_SECURITY_SCAN:-0}" == "1" ]]; then
     echo "==> WARNING: SKIP_SECURITY_SCAN=1 - skipping the CVE gate for this run"
 else
     echo "==> Scanning image for vulnerabilities..."
-    if bash "${SCRIPT_DIR}/security-scan.sh" --no-build; then
+    if bash "${SCRIPT_DIR}/security-scan.sh" --image "${IMAGE_NAME}"; then
         echo "==> Security scan clean - no fixable HIGH/CRITICAL findings"
     else
         rc=$?
