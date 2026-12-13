@@ -19,8 +19,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NarratorTemplateTest {
 
-    private static final String SUBSCRIPTIONS_XML =
-            "/home/owner/Admin/aws-infra/src/main/resources/localstorm-media-optimizer/subscriptions.xml";
+    /**
+     * Where to read a subscriptions file from.
+     *
+     *      The original hardcoded an absolute path from one developer's laptop, which cannot
+     *      exist on any other machine and made the whole module fail to verify. That path is
+     *      still tried first so a local full config keeps priority, but the checked-in sample -
+     *      which carries the same prompt variables - is used when it is absent. The property
+     *      override exists so CI can point at a real config.
+     */
+    private static String findSubscriptionsXml() {
+        final String[] candidates = {
+                System.getProperty("subscriptions.xml"),
+                "/home/owner/Admin/aws-infra/src/main/resources/localstorm-media-optimizer/subscriptions.xml",
+                "../subscriptions.sample.xml",
+        };
+        for (String candidate : candidates) {
+            if (candidate != null && new java.io.File(candidate).isFile()) {
+                return candidate;
+            }
+        }
+        throw new IllegalStateException(
+                "No subscriptions.xml found; pass -Dsubscriptions.xml=/path/to/subscriptions.xml");
+    }
 
     private static final String TRANSCRIPT = "This is a test transcript with some words in it.";
     private static final int WORD_TARGET = 50;
@@ -30,7 +51,7 @@ class NarratorTemplateTest {
 
     @BeforeAll
     static void loadConfig() throws Exception {
-        try (InputStream in = new FileInputStream(SUBSCRIPTIONS_XML)) {
+        try (InputStream in = new FileInputStream(findSubscriptionsXml())) {
             config = OptimizerConfig.fromXml(in);
             defaultPrompt = config.getPromptText("default")
                     .orElseThrow(() -> new IllegalStateException("'default' prompt not found in subscriptions.xml"));
