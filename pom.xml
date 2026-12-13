@@ -42,10 +42,17 @@
         <logback.version>1.5.38</logback.version>
         <junit.version>5.14.5</junit.version>
         <aws.sdk.version>2.60.4</aws.sdk.version>
-        <jackson.version>2.23.1</jackson.version>
         <quartz.version>2.5.2</quartz.version>
-        <spring.boot.version>3.5.16</spring.boot.version>
+        <spring.boot.version>4.2.0</spring.boot.version>
         <tdlight.version>3.5.0+td.1.8.62</tdlight.version>
+        <!-- Security overrides: fixed releases for CVEs Trivy reports against the
+             versions Spring Boot 3.5 manages. Tomcat stays on the 10.1 Servlet line
+             on purpose - a major jump changes the Servlet spec and the compiler will
+             not catch the runtime mismatch. -->
+        <netty.version>4.1.139.Final</netty.version>
+        
+        <tomcat.version>10.1.58</tomcat.version>
+        <httpcore5.version>5.4.3</httpcore5.version>
         <rome.version>2.1.0</rome.version>
         <copydown.version>1.1</copydown.version>
         <jsoup.version>1.24.1</jsoup.version>
@@ -105,16 +112,6 @@
             </dependency>
 
             <!-- Jackson -->
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.dataformat</groupId>
-                <artifactId>jackson-dataformat-xml</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
 
             <!-- AWS SDK v2 BOM -->
             <dependency>
