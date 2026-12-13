@@ -8,7 +8,6 @@ import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.io.FeedException;
 import com.rometools.rome.io.SyndFeedInput;
 import com.rometools.rome.io.XmlReader;
-import io.github.furstenheim.CopyDown;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,7 +26,6 @@ public final class RssAtomChannelTextFetcher implements ChannelTextFetcher {
     private static final Logger LOG = LoggerFactory.getLogger(RssAtomChannelTextFetcher.class);
 
     private final OptimizerConfig config;
-    private final CopyDown converter = new CopyDown();
 
     public RssAtomChannelTextFetcher(OptimizerConfig config) {
         this.config = config;
@@ -128,6 +126,6 @@ public final class RssAtomChannelTextFetcher implements ChannelTextFetcher {
         if (html == null) {
             return "";
         }
-        return converter.convert(html).strip();
+        return HtmlToMarkdown.convert(html);
     }
 }
