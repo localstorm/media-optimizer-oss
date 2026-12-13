@@ -232,8 +232,7 @@ if [[ -f "$TAR" ]]; then
         >"$WORK/audit.txt" 2>&1 || true
   # Sum every target's Total line. The image has several scan targets (OS layer,
   # app.jar, the tdl go binary), so a first-match summary silently under-reports.
-  summary=$(awk '/^Total:/{for(i=2;i<=NF;i++){gsub(/[:,]/,"",$i); if($i=="UNKNOWN"||$i=="LOW"||$i=="MEDIUM"||$i=="HIGH"||$i=="CRITICAL"){v[$i]+=$(i+1)}}} END{printf "UNKNOWN: %d, LOW: %d, MEDIUM: %d, HIGH: %d, CRITICAL: %d
-", v["UNKNOWN"],v["LOW"],v["MEDIUM"],v["HIGH"],v["CRITICAL"]}' "$WORK/audit.txt" 2>/dev/null || true)
+  summary=$(awk '/^Total:/{for(i=2;i<=NF;i++){gsub(/[:,]/,"",$i); if($i=="UNKNOWN"||$i=="LOW"||$i=="MEDIUM"||$i=="HIGH"||$i=="CRITICAL"){v[$i]+=$(i+1)}}} END{printf "UNKNOWN: %d, LOW: %d, MEDIUM: %d, HIGH: %d, CRITICAL: %d", v["UNKNOWN"],v["LOW"],v["MEDIUM"],v["HIGH"],v["CRITICAL"]}' "$WORK/audit.txt" 2>/dev/null || true)
   [[ -n "$summary" ]] || summary='no findings'
   log "audit: ${summary} (all severities incl. unfixed, log: $WORK/audit.txt)"
   grep -E '^Total:|.*\|\s*CVE-' "$WORK/audit.txt" 2>/dev/null | head -12 | sed 's/^/    /'
