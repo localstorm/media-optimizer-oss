@@ -12,7 +12,9 @@ RUN sed -i 's/^go 1\.25.*/go 1.26.0/' go.work go.mod core/go.mod extension/go.mo
             -require=github.com/gotd/td@v0.146.0 \
             -require=github.com/klauspost/compress@v1.20.2 \
             -require=golang.org/x/crypto@v0.56.0 \
-            -require=golang.org/x/net@v0.62.0); \
+            -require=golang.org/x/net@v0.64.0 \
+            -require=go.opentelemetry.io/otel/trace@v1.47.0 \
+            -require=go.opentelemetry.io/otel@v1.47.0); \
        done \
     && CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /tdl .
 
